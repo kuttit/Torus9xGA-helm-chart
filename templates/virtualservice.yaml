@@ -1,0 +1,26 @@
+{{- $host := include "torus9x.host" . -}}
+{{- $apiBase := include "torus9x.apiBase" . -}}
+{{- range .Values.microservices }}
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+name: {{ .name }}-vs
+namespace: {{ .namespace }}
+spec:
+hosts:
+- "{{ $host }}"
+gateways:
+- "{{ $.Values.virtualservice.gateway }}"
+http:
+- match:
+- uri:
+prefix: "/{{ $apiBase }}/api"
+rewrite:
+uri: /
+route:
+- destination:
+host: {{ .name }}
+port:
+number: {{ .port }}
+---
+{{- end }}

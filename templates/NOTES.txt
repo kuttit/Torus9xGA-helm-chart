@@ -1,0 +1,11 @@
+Thank you for installing torus9x-helm-chart.
+
+To deploy:
+  helm upgrade --install torus9x ./torus9x-helm-chart -n <your-namespace> --create-namespace
+
+To override an individual image tag at deploy time (CI):
+  helm upgrade --install torus9x ./torus9x-helm-chart \
+    --set microservices[0].tag=42 \
+    --set microservices[1].tag=1337
+
+If you keep secret.createSecret=false, create secrets externally (SealedSecrets/ExternalSecrets) named as in values.yaml.

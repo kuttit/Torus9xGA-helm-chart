@@ -1,0 +1,34 @@
+{{- range .Values.microservices }}
+{{- if .config }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+name: {{ .name }}-config
+namespace: {{ .namespace }}
+data:
+{{- range $k, $v := .config }}
+{{- if or (eq $k "BE_URL") (eq $k "NEXT_PUBLIC_API_BASE_URL") (eq $k "NEXT_PUBLIC_TORUS_API_URL") }}
+{{ $k }}: {{ printf "https://%s/%s/api" (include "torus9x.host" $) (include "torus9x.apiBase" $) | quote }}
+{{- else if eq $k "NEXT_PUBLIC_BASE_PATH" }}
+NEXT_PUBLIC_BASE_PATH: {{ printf "/%s" (include "torus9x.apiBase" $) | quote }}
+{{- else if eq $k "NEXT_PUBLIC_DFS_PATH" }}
+NEXT_PUBLIC_DFS_PATH: {{ include "torus9x.apiBase" $ | quote }}
+{{- else if or (eq $k "APPGROUPCODE") (eq $k "APPCODE") (eq $k "TENANT") (eq $k "CLIENTCODE") (eq $k "VERSION") }}
+{{- if eq $k "APPGROUPCODE" }}
+APPGROUPCODE: {{ $.Values.tenant.version | upper | quote }}
+{{- else if eq $k "APPCODE" }}
+APPCODE: {{ $.Values.tenant.subversion | upper | quote }}
+{{- else if eq $k "TENANT" }}
+TENANT: {{ $.Values.tenant.id | upper | quote }}
+{{- else if eq $k "CLIENTCODE" }}
+CLIENTCODE: {{ $.Values.tenant.id | upper | quote }}
+{{- else if eq $k "VERSION" }}
+VERSION: {{ $.Values.tenant.apiVersion | quote }}
+{{- end }}
+{{- else }}
+{{ $k }}: {{ $v | quote }}
+{{- end }}
+{{- end }}
+---
+{{- end }}
+{{- end }}

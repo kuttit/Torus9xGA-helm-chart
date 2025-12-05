@@ -1,0 +1,36 @@
+{{- $domain := .Values.global.baseDomain -}}
+{{- $env := .Values.global.environment -}}
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+name: toruslowcode-gateway
+namespace: istio-system
+spec:
+selector:
+istio: ingressgateway
+servers:
+- port:
+number: 80
+name: http
+protocol: HTTP
+hosts:
+{{- range $item := .Values.gateway.subdomainTemplates }}
+{{- $sub := regexReplaceAll "\{env\}" $item $env }}
+- "{{ $sub }}.{{ $domain }}"
+{{- end }}
+tls:
+httpsRedirect: true
+
+
+- port:
+number: 443
+name: https
+protocol: HTTPS
+tls:
+mode: SIMPLE
+credentialName: {{ .Values.gateway.tlsSecret }}
+hosts:
+{{- range $item := .Values.gateway.subdomainTemplates }}
+{{- $sub := regexReplaceAll "\{env\}" $item $env }}
+- "{{ $sub }}.{{ $domain }}"
+{{- end }}

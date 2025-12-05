@@ -1,0 +1,6 @@
+apiVersion: v2
+name: torus9x-helm-chart
+description: Reusable Helm chart for TORUS FE/BE deployments (Rollout, Istio, Config/Secret injection)
+type: application
+version: 1.0.0
+appVersion: "1.0"

@@ -1,0 +1,41 @@
+{{- range .Values.microservices }}
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+name: {{ .name }}
+namespace: {{ .namespace }}
+spec:
+replicas: {{ $.Values.rollout.replicas | default 1 }}
+strategy:
+canary:
+steps:
+{{- range $.Values.rollout.steps }}
+- {{ toYaml . | nindent 8 }}
+{{- end }}
+selector:
+matchLabels:
+app: {{ .name }}
+template:
+metadata:
+labels:
+app: {{ .name }}
+spec:
+containers:
+- name: {{ .name }}-container
+image: "{{ $.Values.global.imageRegistry }}/{{ .image }}:{{ or .tag $.Values.buildNumber }}"
+imagePullPolicy: IfNotPresent
+ports:
+- name: http
+containerPort: {{ .port }}
+envFrom:
+- configMapRef:
+name: {{ .name }}-config
+{{- if and .secret (eq .secret.createSecret true) }}
+- secretRef:
+name: {{ .secret.name }}
+{{- else if and .secret (not .secret.createSecret) }}
+- secretRef:
+name: {{ .secret.name }}
+{{- end }}
+---
+{{- end }}
